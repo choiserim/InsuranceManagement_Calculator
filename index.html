@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>보험 업무 통합 지원 센터</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Pretendard', -apple-system, sans-serif;
+        }
+
+        .tab-active {
+            border-bottom: 3px solid #2563eb;
+            color: #2563eb;
+            font-weight: 800;
+        }
+
+        .main-tab-active {
+            background-color: #2563eb;
+            color: white;
+            box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.3);
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .info-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 25px 30px -10px rgb(0 0 0 / 0.15);
+        }
+
+        .copy-toast {
+            visibility: hidden;
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translate(-50%, 20px);
+        }
+
+        .copy-toast.show {
+            visibility: visible;
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        .gen-btn.active {
+            border-color: #2563eb;
+            background-color: #eff6ff;
+            color: #1d4ed8;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .grade-btn.active {
+            background-color: #1e293b;
+            color: white;
+        }
+
+        input:focus {
+            outline: none;
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 text-slate-900 min-h-screen pb-20">
+
+    <!-- Modal -->
+    <div id="modal"
+        class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-md">
+        <div class="bg-white w-full max-w-lg rounded-[2.5rem] shadow-2xl overflow-hidden animate-fade-in">
+            <div class="p-8 border-b flex justify-between items-center bg-slate-50/50">
+                <h3 class="text-2xl font-black text-slate-800" id="modal-title">상세 가이드</h3>
+                <button onclick="closeModal()"
+                    class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-slate-200 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-10 max-h-[60vh] overflow-y-auto no-scrollbar" id="modal-body"></div>
+            <div class="p-8 bg-slate-50/80 border-t flex justify-center">
+                <button onclick="closeModal()"
+                    class="w-full bg-blue-600 text-white py-5 rounded-2xl font-black text-lg hover:bg-blue-700 hover:shadow-xl transition-all active:scale-95 shadow-lg shadow-blue-200">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast"
+        class="fixed bottom-12 left-1/2 z-[200] copy-toast bg-slate-900 text-white px-10 py-5 rounded-full text-sm font-bold shadow-2xl flex items-center gap-4">
+        <div class="bg-green-500 p-1 rounded-full">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+        </div>
+        클립보드에 복사되었습니다.
+    </div>
+
+    <header class="bg-white/80 backdrop-blur-xl border-b sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-6 py-5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div class="flex items-center gap-4">
+                    <div class="bg-blue-600 p-3 rounded-2xl shadow-xl shadow-blue-100 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none"
+                            stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-black tracking-tight text-slate-800">보험 통합 지원 센터</h1>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-0.5">Insurance
+                            Management & Calculator</p>
+                    </div>
+                </div>
+                <div
+                    class="flex overflow-x-auto gap-1.5 p-1.5 bg-slate-100 rounded-3xl no-scrollbar self-start lg:self-center">
+                    <button onclick="changeView('guide')" id="view-btn-guide"
+                        class="main-tab-active whitespace-nowrap px-7 py-3 rounded-[1.2rem] text-sm font-black transition-all flex items-center gap-2.5">청구
+                        서류 안내</button>
+                    <button onclick="changeView('calculator')" id="view-btn-calculator"
+                        class="text-slate-500 hover:bg-white/80 whitespace-nowrap px-7 py-3 rounded-[1.2rem] text-sm font-black transition-all flex items-center gap-2.5">실비
+                        계산기</button>
+                    <button onclick="changeView('disclosure')" id="view-btn-disclosure"
+                        class="text-slate-500 hover:bg-white/80 whitespace-nowrap px-7 py-3 rounded-[1.2rem] text-sm font-black transition-all flex items-center gap-2.5">상품
+                        공시실</button>
+                    <button onclick="changeView('contact')" id="view-btn-contact"
+                        class="text-slate-500 hover:bg-white/80 whitespace-nowrap px-7 py-3 rounded-[1.2rem] text-sm font-black transition-all flex items-center gap-2.5">고객
+                        센터</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-6 py-12 lg:py-20">
+
+        <!-- 서류 안내 -->
+        <div id="view-guide">
+            <div class="mb-12">
+                <h2 class="text-4xl lg:text-5xl font-black mb-4 text-slate-800 tracking-tighter">필요 서류를 확인하세요</h2>
+                <p class="text-lg text-slate-500 font-medium tracking-tight">보험금 청구를 위해 가장 먼저 챙겨야 할 필수 서류들입니다.</p>
+                <nav class="mt-12 flex overflow-x-auto gap-8 border-b-2 border-slate-100 no-scrollbar pb-1">
+                    <button onclick="switchTab('common')" id="btn-common"
+                        class="tab-item whitespace-nowrap px-2 py-4 text-sm font-black transition-all tab-active">공통서류</button>
+                    <button onclick="switchTab('medical')" id="btn-medical"
+                        class="tab-item whitespace-nowrap px-2 py-4 text-sm font-black transition-all text-slate-400">실손의료비</button>
+                    <button onclick="switchTab('surgery')" id="btn-surgery"
+                        class="tab-item whitespace-nowrap px-2 py-4 text-sm font-black transition-all text-slate-400">수술/조직검사</button>
+                    <button onclick="switchTab('fracture')" id="btn-fracture"
+                        class="tab-item whitespace-nowrap px-2 py-4 text-sm font-black transition-all text-slate-400">골절/상해</button>
+                    <button onclick="switchTab('dementia')" id="btn-dementia"
+                        class="tab-item whitespace-nowrap px-2 py-4 text-sm font-black transition-all text-slate-400">치매/간병</button>
+                    <button onclick="switchTab('fetus')" id="btn-fetus"
+                        class="tab-item whitespace-nowrap px-2 py-4 text-sm font-black transition-all text-slate-400">태아/자녀</button>
+                    <button onclick="switchTab('death')" id="btn-death"
+                        class="tab-item whitespace-nowrap px-2 py-4 text-sm font-black transition-all text-slate-400">사망/장해</button>
+                    <button onclick="switchTab('driver')" id="btn-driver"
+                        class="tab-item whitespace-nowrap px-2 py-4 text-sm font-black transition-all text-slate-400">운전자보험</button>
+                    <button onclick="switchTab('dental')" id="btn-dental"
+                        class="tab-item whitespace-nowrap px-2 py-4 text-sm font-black transition-all text-slate-400">치과치료</button>
+                    <button onclick="switchTab('liability')" id="btn-liability"
+                        class="tab-item whitespace-nowrap px-2 py-4 text-sm font-black transition-all text-slate-400">배상/누수</button>
+                    <button onclick="switchTab('etc')" id="btn-etc"
+                        class="tab-item whitespace-nowrap px-2 py-4 text-sm font-black transition-all text-slate-400">기타</button>
+                </nav>
+            </div>
+            <div id="content-display" class="space-y-10 animate-fade-in"></div>
+        </div>
+
+        <!-- 실비 계산기 -->
+        <div id="view-calculator" class="hidden">
+            <div class="mb-12">
+                <h2 class="text-4xl lg:text-5xl font-black mb-4 text-slate-800 tracking-tighter">실손보험금 예상 계산기</h2>
+                <p class="text-lg text-slate-500 font-medium tracking-tight">가입하신 보험의 세대를 선택하고 진료비를 입력하여 예상 지급액을 확인하세요.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+                <div class="lg:col-span-8 space-y-10">
+                    <!-- 세대 선택 -->
+                    <div class="bg-white p-10 rounded-[3rem] shadow-xl shadow-slate-200/50 border border-slate-100">
+                        <label class="block text-[11px] font-black text-slate-400 uppercase tracking-[0.3em] mb-8">가입 시기
+                            (세대) 선택</label>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                            <button onclick="setGeneration('1')" id="gen-1"
+                                class="gen-btn py-5 px-3 rounded-[1.5rem] border-2 text-center transition-all active"><span
+                                    class="block font-black text-base">1세대</span><span
+                                    class="text-[10px] font-bold opacity-60">~2009.09</span></button>
+                            <button onclick="setGeneration('2_1')" id="gen-2_1"
+                                class="gen-btn py-5 px-3 rounded-[1.5rem] border-2 text-center transition-all border-slate-100 text-slate-400 hover:bg-slate-50"><span
+                                    class="block font-black text-base">2세대</span><span
+                                    class="text-[10px] font-bold opacity-60">09.10~12.12</span></button>
+                            <button onclick="setGeneration('2_2')" id="gen-2_2"
+                                class="gen-btn py-5 px-3 rounded-[1.5rem] border-2 text-center transition-all border-slate-100 text-slate-400 hover:bg-slate-50"><span
+                                    class="block font-black text-base">2세대</span><span
+                                    class="text-[10px] font-bold opacity-60">13.01~15.08</span></button>
+                            <button onclick="setGeneration('2_3')" id="gen-2_3"
+                                class="gen-btn py-5 px-3 rounded-[1.5rem] border-2 text-center transition-all border-slate-100 text-slate-400 hover:bg-slate-50"><span
+                                    class="block font-black text-base">2세대</span><span
+                                    class="text-[10px] font-bold opacity-60">15.09~17.03</span></button>
+                            <button onclick="setGeneration('3')" id="gen-3"
+                                class="gen-btn py-5 px-3 rounded-[1.5rem] border-2 text-center transition-all border-slate-100 text-slate-400 hover:bg-slate-50"><span
+                                    class="block font-black text-base">3세대</span><span
+                                    class="text-[10px] font-bold opacity-60">17.04~21.06</span></button>
+                            <button onclick="setGeneration('4')" id="gen-4"
+                                class="gen-btn py-5 px-3 rounded-[1.5rem] border-2 text-center transition-all border-slate-100 text-slate-400 hover:bg-slate-50"><span
+                                    class="block font-black text-base">4세대</span><span
+                                    class="text-[10px] font-bold opacity-60">21.07~26.04</span></button>
+                            <button onclick="setGeneration('5')" id="gen-5"
+                                class="gen-btn py-5 px-3 rounded-[1.5rem] border-2 text-center transition-all border-slate-100 text-slate-400 hover:bg-slate-50"><span
+                                    class="block font-black text-base">5세대</span><span
+                                    class="text-[10px] font-bold opacity-60">2026.05~</span></button>
+                            <button onclick="setGeneration('yubyeong')" id="gen-yubyeong"
+                                class="gen-btn py-5 px-3 rounded-[1.5rem] border-2 text-center transition-all border-slate-100 text-slate-400 hover:bg-slate-50"><span
+                                    class="block font-black text-base">유병자</span><span
+                                    class="text-[10px] font-bold opacity-60">유병자 전용</span></button>
+                        </div>
+                        <div class="bg-blue-50/70 p-6 rounded-[1.8rem] border border-blue-100 flex gap-5">
+                            <div
+                                class="bg-blue-200/50 w-10 h-10 rounded-full flex items-center justify-center shrink-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                    fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 id="gen-info-title" class="text-base font-black text-blue-900 mb-1">1세대 (~2009.09)
+                                </h4>
+                                <p id="gen-info-desc"
+                                    class="text-xs text-blue-700 leading-relaxed font-bold opacity-80">자기부담금 0% (입원 시
+                                    100% 보장 / 외래 시 5,000원 공제)</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 모드 스위치 -->
+                    <div class="bg-slate-200/50 p-2 rounded-[2rem] flex gap-2">
+                        <button onclick="setCalcMode('outpatient')" id="mode-outpatient"
+                            class="flex-1 py-5 rounded-[1.6rem] font-black text-lg bg-slate-900 text-white shadow-2xl transition-all">통원
+                            (외래)</button>
+                        <button onclick="setCalcMode('inpatient')" id="mode-inpatient"
+                            class="flex-1 py-5 rounded-[1.6rem] font-black text-lg text-slate-500 hover:bg-white/80 transition-all">입원</button>
+                    </div>
+
+                    <!-- 입력 세션 -->
+                    <div
+                        class="bg-white p-10 rounded-[3rem] shadow-xl shadow-slate-200/50 border border-slate-100 space-y-10">
+                        <!-- 입원 전용 필드 -->
+                        <div id="inpatient-fields" class="hidden space-y-10 animate-fade-in">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                                <div class="group">
+                                    <label
+                                        class="block text-xs font-black text-slate-400 mb-4 uppercase tracking-[0.2em] group-focus-within:text-blue-500 transition-colors">실제
+                                        입원일수</label>
+                                    <div class="relative">
+                                        <input type="text" id="input-days" oninput="handleInput(this)" placeholder="1"
+                                            class="w-full bg-slate-50 border-2 border-transparent rounded-[1.5rem] p-6 pr-16 text-2xl font-black focus:border-blue-500 focus:bg-white transition-all shadow-inner">
+                                        <span
+                                            class="absolute right-8 top-1/2 -translate-y-1/2 font-black text-slate-300">일</span>
+                                    </div>
+                                </div>
+                                <div class="group">
+                                    <label
+                                        class="block text-xs font-black text-slate-400 mb-4 uppercase tracking-[0.2em] group-focus-within:text-orange-500 transition-colors">상급
+                                        병실료 차액</label>
+                                    <div class="relative">
+                                        <input type="text" id="input-room-premium" oninput="handleInput(this)"
+                                            placeholder="0"
+                                            class="w-full bg-slate-50 border-2 border-transparent rounded-[1.5rem] p-6 pr-12 text-2xl font-black text-orange-600 focus:border-orange-500 focus:bg-white transition-all shadow-inner">
+                                        <span
+                                            class="absolute right-8 top-1/2 -translate-y-1/2 font-black text-slate-300">원</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="group">
+                                <label
+                                    class="block text-xs font-black text-slate-400 mb-4 uppercase tracking-[0.2em] group-focus-within:text-blue-500 transition-colors">기준
+                                    병실료 (공단부담 제외 본인부담액)</label>
+                                <div class="relative">
+                                    <input type="text" id="input-room-normal" oninput="handleInput(this)"
+                                        placeholder="0"
+                                        class="w-full bg-slate-50 border-2 border-transparent rounded-[1.5rem] p-6 pr-12 text-2xl font-black text-blue-600 focus:border-blue-500 focus:bg-white transition-all shadow-inner">
+                                    <span
+                                        class="absolute right-8 top-1/2 -translate-y-1/2 font-black text-slate-300">원</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 통원 전용 필드 -->
+                        <div id="outpatient-fields" class="grid grid-cols-1 md:grid-cols-2 gap-10 animate-fade-in">
+                            <div class="group">
+                                <label
+                                    class="block text-xs font-black text-slate-400 mb-4 uppercase tracking-[0.2em]">통원/약제
+                                    일일 한도</label>
+                                <div class="relative">
+                                    <input type="text" id="input-limit" oninput="handleInput(this)" value="250,000"
+                                        class="w-full bg-slate-50 border-2 border-transparent rounded-[1.5rem] p-6 pr-12 text-2xl font-black focus:border-blue-500 focus:bg-white transition-all shadow-inner">
+                                    <span
+                                        class="absolute right-8 top-1/2 -translate-y-1/2 font-black text-slate-300">원</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label
+                                    class="block text-xs font-black text-slate-400 mb-4 uppercase tracking-[0.2em]">진료한
+                                    병원 규모</label>
+                                <div class="flex gap-2 p-2 bg-slate-50 rounded-[1.5rem] h-[84px] shadow-inner">
+                                    <button onclick="setGrade('clinic')" id="grade-clinic"
+                                        class="grade-btn flex-1 text-[11px] font-black rounded-[1rem] active transition-all">의원
+                                        (동네병원)</button>
+                                    <button onclick="setGrade('general')" id="grade-general"
+                                        class="grade-btn flex-1 text-[11px] font-black rounded-[1rem] text-slate-400 transition-all">종합병원</button>
+                                    <button onclick="setGrade('tertiary')" id="grade-tertiary"
+                                        class="grade-btn flex-1 text-[11px] font-black rounded-[1rem] text-slate-400 transition-all">상급종합</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 공통 비용 입력 -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                            <div class="group">
+                                <label
+                                    class="block text-xs font-black text-slate-400 mb-4 uppercase tracking-[0.2em]">급여
+                                    본인부담금 총계</label>
+                                <div class="relative">
+                                    <input type="text" id="input-public" oninput="handleInput(this)" placeholder="0"
+                                        class="w-full bg-slate-50 border-2 border-transparent rounded-[1.5rem] p-6 pr-12 text-2xl font-black text-blue-600 focus:border-blue-500 focus:bg-white transition-all shadow-inner">
+                                    <span
+                                        class="absolute right-8 top-1/2 -translate-y-1/2 font-black text-slate-300">원</span>
+                                </div>
+                            </div>
+                            <div class="group">
+                                <label
+                                    class="block text-xs font-black text-slate-400 mb-4 uppercase tracking-[0.2em]">비급여
+                                    총액 (비급여 특약 포함)</label>
+                                <div class="relative">
+                                    <input type="text" id="input-non-public" oninput="handleInput(this)" placeholder="0"
+                                        class="w-full bg-slate-50 border-2 border-transparent rounded-[1.5rem] p-6 pr-12 text-2xl font-black text-slate-700 focus:border-slate-800 focus:bg-white transition-all shadow-inner">
+                                    <span
+                                        class="absolute right-8 top-1/2 -translate-y-1/2 font-black text-slate-300">원</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 결과 리포트 -->
+                <div class="lg:col-span-4">
+                    <div
+                        class="bg-white rounded-[3.5rem] shadow-2xl lg:sticky lg:top-32 border border-slate-100 overflow-hidden flex flex-col">
+                        <div class="bg-slate-900 p-12 text-white">
+                            <div class="flex items-center gap-3 mb-8 opacity-50">
+                                <div class="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
+                                <span class="text-[10px] font-black uppercase tracking-[0.4em]">Calc Status: Live</span>
+                            </div>
+                            <p class="text-sm font-bold text-slate-400 mb-2">총 예상 보험금</p>
+                            <div id="res-total-payment"
+                                class="text-5xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-500">
+                                0원</div>
+
+                            <div class="mt-12 flex items-end justify-between">
+                                <div>
+                                    <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">
+                                        Total Cost</p>
+                                    <p id="res-total-cost" class="text-lg font-black text-slate-300">0원</p>
+                                </div>
+                                <div class="bg-blue-600/20 px-4 py-2 rounded-xl border border-blue-500/30">
+                                    <span class="text-[10px] font-black text-blue-400">자동 계산 적용</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-10 space-y-8 bg-white flex-1">
+                            <div class="flex justify-between items-center pb-6 border-b border-slate-100">
+                                <span class="text-slate-400 font-bold">공제 및 자기부담액</span>
+                                <span id="res-deduction" class="text-rose-500 font-black">-0원</span>
+                            </div>
+                            <div id="res-room-row"
+                                class="hidden flex justify-between items-center pb-6 border-b border-slate-100 animate-fade-in">
+                                <span class="text-slate-400 font-bold">상급병실 보조금액</span>
+                                <span id="res-room-payment" class="text-blue-600 font-black">+0원</span>
+                            </div>
+
+                            <div class="pt-2">
+                                <div class="flex justify-between items-end mb-8">
+                                    <span class="text-slate-900 font-black text-xl">실제 본인 부담</span>
+                                    <span id="res-my-cost"
+                                        class="text-4xl font-black text-blue-600 tracking-tighter">0원</span>
+                                </div>
+
+                                <div class="bg-slate-50 p-6 rounded-[2rem] border border-slate-100 flex gap-4">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                        fill="none" stroke="#64748b" stroke-width="2.5" stroke-linecap="round"
+                                        stroke-linejoin="round" class="shrink-0 mt-0.5">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                                    </svg>
+                                    <p class="text-[10px] text-slate-400 leading-relaxed font-bold">
+                                        입력하신 진료비에서 세대별 공제금액을 제외한 수치입니다. (3대 비급여 특약 별도 계산 필요)
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 상품 공시실 -->
+        <div id="view-disclosure" class="hidden">
+            <div class="mb-12">
+                <h2 class="text-4xl lg:text-5xl font-black mb-4 text-slate-800 tracking-tighter">보험사 상품공시실</h2>
+                <p class="text-lg text-slate-500 font-medium tracking-tight">최신 보험료 지수, 공시이율 및 표준 약관을 각 보험사 공식 채널에서
+                    확인하세요.</p>
+                <nav class="mt-12 flex overflow-x-auto gap-8 border-b-2 border-slate-100 no-scrollbar pb-1">
+                    <button onclick="switchDiscTab('nonlife')" id="disc-btn-nonlife"
+                        class="disc-tab-item whitespace-nowrap px-2 py-4 text-sm font-black transition-all tab-active">손해보험사</button>
+                    <button onclick="switchDiscTab('life')" id="disc-btn-life"
+                        class="disc-tab-item whitespace-nowrap px-2 py-4 text-sm font-black transition-all text-slate-400">생명보험사</button>
+                    <button onclick="switchDiscTab('mutual')" id="disc-btn-mutual"
+                        class="disc-tab-item whitespace-nowrap px-2 py-4 text-sm font-black transition-all text-slate-400">공제/정부기관</button>
+                    <button onclick="switchDiscTab('other')" id="disc-btn-other"
+                        class="disc-tab-item whitespace-nowrap px-2 py-4 text-sm font-black transition-all text-slate-400">보증/금융</button>
+                </nav>
+            </div>
+            <div id="disclosure-display" class="grid grid-cols-2 lg:grid-cols-4 gap-6 animate-fade-in"></div>
+        </div>
+
+        <!-- 고객 센터 -->
+        <div id="view-contact" class="hidden">
+            <div class="mb-12">
+                <h2 class="text-4xl lg:text-5xl font-black mb-4 text-slate-800 tracking-tighter">보험사 통합 고객센터</h2>
+                <p class="text-lg text-slate-500 font-medium tracking-tight">전화 상담 및 팩스 서류 접수를 위한 공식 연락처 정보입니다.</p>
+                <nav class="mt-12 flex overflow-x-auto gap-8 border-b-2 border-slate-100 no-scrollbar pb-1">
+                    <button onclick="switchContactTab('nonlife')" id="contact-btn-nonlife"
+                        class="contact-tab-item whitespace-nowrap px-2 py-4 text-sm font-black transition-all tab-active">손해보험사</button>
+                    <button onclick="switchContactTab('life')" id="contact-btn-life"
+                        class="contact-tab-item whitespace-nowrap px-2 py-4 text-sm font-black transition-all text-slate-400">생명보험사</button>
+                    <button onclick="switchContactTab('mutual')" id="contact-btn-mutual"
+                        class="contact-tab-item whitespace-nowrap px-2 py-4 text-sm font-black transition-all text-slate-400">공제/정부기관</button>
+                    <button onclick="switchContactTab('other')" id="contact-btn-other"
+                        class="contact-tab-item whitespace-nowrap px-2 py-4 text-sm font-black transition-all text-slate-400">기타보험</button>
+                </nav>
+            </div>
+            <div id="contact-display" class="grid grid-cols-1 md:grid-cols-2 gap-8 animate-fade-in"></div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="mt-32 p-16 bg-slate-900 rounded-[4rem] text-slate-400 border border-slate-800 shadow-3xl">
+            <div class="flex flex-col lg:flex-row justify-between gap-20">
+                <div class="max-w-xl">
+                    <div class="flex items-center gap-3 mb-8">
+                        <div class="bg-blue-600 p-2 rounded-lg">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                fill="none" stroke="white" stroke-width="3" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-white text-xl font-black tracking-tight tracking-tight">이용 전 안내사항</h3>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="space-y-4">
+                            <h4 class="text-blue-500 font-black text-xs uppercase tracking-widest">General Rules</h4>
+                            <ul class="text-xs space-y-3 font-bold opacity-80 leading-relaxed list-disc ml-4">
+                                <li>모든 센터 정보는 보험사 사정에 따라 예고 없이 변경될 수 있습니다.</li>
+                                <li>실비 계산기는 표준 약관을 기준으로 하며 가입 상품의 한도와 다를 수 있습니다.</li>
+                            </ul>
+                        </div>
+                        <div class="space-y-4">
+                            <h4 class="text-blue-500 font-black text-xs uppercase tracking-widest">Legal Notice</h4>
+                            <ul class="text-xs space-y-3 font-bold opacity-80 leading-relaxed list-disc ml-4">
+                                <li>본 컨텐츠의 모든 계산 결과는 단순 참조용이며 보상 결과에 책임을 지지 않습니다.</li>
+                                <li>정확한 지급액은 가입하신 보험사 담당자를 통해 확인하시기 바랍니다.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </footer>
+    </main>
+
+    <script>
+        // --- Data ---
+        const CATEGORY_DATA = {
+            common: {
+                title: "공통 구비 서류",
+                desc: "모든 보험금 청구의 기본이 되는 필수 서류입니다.",
+                items: [
+                    { name: "보험금 청구서 & 개인정보동의서", detail: "보험사 양식 (모바일 앱 청구 시 앱 내에서 작성 대체 가능)" },
+                    { name: "청구인 신분증 앞면 복사본", detail: "주민등록증, 운전면허증, 외국인등록증 등 (본인 확인용)" },
+                    { name: "수익자 명의 통장 사본", detail: "보험금 수령 계좌 (기존에 등록된 계좌 활용 시 생략 가능)" },
+                    { name: "가족관계증명서 (상세)", detail: "피보험자가 미성년자이거나 수익자가 대리인인 경우 필수 (주민번호 뒷자리 포함)" }
+                ],
+                issuance: [
+                    { title: "보험금 청구서", method: "해당 보험사 홈페이지 '고객센터 > 서류양식함'에서 다운로드하거나 앱에서 직접 입력 가능합니다." },
+                    { title: "가족관계증명서", method: "주민센터 방문 또는 '대법원 전자가족관계등록시스템'에서 온라인으로 무료 발급 가능합니다. (상세본 선택 필수)" }
+                ]
+            },
+            medical: {
+                title: "실손의료비 (입원/통원)",
+                desc: "실제 지출한 의료비를 보상받기 위한 필수 서류입니다.",
+                items: [
+                    { name: "진료비 계산서·영수증", detail: "카드 영수증이 아닌 병원 발행 정식 영수증" },
+                    { name: "진료비 세부내역서", detail: "비급여 항목 확인을 위해 반드시 필요 (비급여가 없는 경우 생략 가능)" },
+                    { name: "처방전 (질병코드 포함)", detail: "통원 시 필수. 질병코드 확인용 (3~10만원 소액 청구 시 진단서 대체 가능)" }
+                ],
+                issuance: [
+                    { title: "진료비 영수증/내역서", method: "병원 수납 창구 또는 무인수납기(키오스크)에서 즉시 발급 가능합니다." },
+                    { title: "처방전", method: "약국 제출용 외에 '환자 보관용' 1부를 추가로 요청하세요. 질병코드가 기재되어야 합니다." }
+                ]
+            },
+            surgery: { title: "수술/조직검사 서류", desc: "수술비 특약 및 진단비 청구 시 필요합니다.", items: [{ name: "수술확인서 또는 진단서", detail: "수술명, 수술일자, 병명이 명확히 기재되어야 함" }, { name: "수술기록지", detail: "수술 방식 확인을 위해 보험사에서 요청 시 제출" }], issuance: [{ title: "수술확인서", method: "퇴원 수납 시 의무기록팀에 요청하세요. 진단서보다 발급 비용이 저렴합니다." }] },
+            fracture: { title: "골절/화상/응급 서류", desc: "상해 사고 증빙 서류입니다.", items: [{ name: "진단서 (질병코드 포함)", detail: "골절/화상 부위와 원인(S/T코드) 명시" }, { name: "검사결과지 (X-ray 등)", detail: "골절 여부 판독을 위한 결과지" }], issuance: [{ title: "판독지", method: "영상의학과 검사 후 결과 보고서(문서)를 발급받으시면 됩니다. 영상 CD는 요청 시에만 준비하세요." }] },
+            dementia: { title: "치매 / 간병 서류", desc: "장기요양 및 간병 상태 확인용입니다.", items: [{ name: "CDR(치매척도) 검사지", detail: "전문의 판정 점수 결과 포함" }, { name: "간병인 사용 확인서", detail: "간병업체 발행 영수증 및 확인서" }], issuance: [{ title: "CDR 검사지", method: "검사를 실시한 신경과 또는 정신건강의학과에서 발급받으십시오." }] },
+            fetus: { title: "태아 / 어린이 서류", desc: "선천 이상 및 자녀 관련 특약 청구용입니다.", items: [{ name: "출생증명서", detail: "병원 발행 출생 증빙" }, { name: "가족관계증명서 (상세)", detail: "부모/자녀 관계 확인" }], issuance: [{ title: "출생증명서", method: "출산한 산부인과에서 발급받으실 수 있습니다." }] },
+            death: { title: "사망 / 장해 서류", desc: "상속 및 장해 지급률 확인 서류입니다.", items: [{ name: "사망진단서", detail: "사망 원인 및 일시 확인" }, { name: "후유장해진단서", detail: "보험사별 기준에 따른 장해 분류표 기재" }], issuance: [{ title: "사망진단서", method: "병원 발행 원본을 제출해야 하며, 여러 곳 청구 시 넉넉히 발급받으세요." }] },
+            driver: { title: "운전자 보험 서류", desc: "교통사고 처리 비용 관련 서류입니다.", items: [{ name: "교통사고 사실확인원", detail: "경찰서 발행 공식 서류" }, { name: "공소장 / 약식명령문", detail: "벌금 및 합의금 청구 시 필요" }], issuance: [{ title: "사실확인원", method: "사건 종결 후 '경찰청 교통민원24(efine)'에서 온라인 발급이 가장 빠릅니다." }] },
+            dental: { title: "치아 보험 서류", desc: "치과 전용 양식이 가장 중요합니다.", items: [{ name: "치과치료확인서", detail: "보험사 전용 양식 지참 필수" }, { name: "파노라마 사진", detail: "치료 전/후 비교용 이미지" }], issuance: [{ title: "치과치료확인서", method: "보험사 앱에서 양식을 다운로드하여 치과에 가져가 의사 작성을 요청하세요." }] },
+            liability: { title: "배상책임 / 누수 서류", desc: "타인 손해 배상 및 누수 증빙용입니다.", items: [{ name: "피해물 전/중/후 사진", detail: "사고 현장 및 수리 과정 사진" }, { name: "수리비 상세 견적서", detail: "업체 발행 영수증 포함" }], issuance: [{ title: "사진/견적서", method: "공사 진행 시 수리 기사님께 상세 견적서와 공사 단계별 사진 촬영을 미리 요청하세요." }] },
+            etc: { title: "기타 보험 서류", desc: "상황별 특수 증빙입니다.", items: [{ name: "도난/분실 접수증", detail: "경찰서 발행 (휴대품 손해 등)" }, { name: "지연 확인서", detail: "항공사 발행 (여행 불편 등)" }], issuance: [{ title: "접수증", method: "가까운 파출소나 지구대를 방문하여 도난 신고 후 접수증을 받으십시오." }] }
+        };
+
+        const DISCLOSURE_DATA = {
+            nonlife: [{ name: "삼성화재", url: "https://www.samsungfire.com/vh/page/VH.HPIF0103.do" }, { name: "현대해상", url: "https://www.hi.co.kr/serviceAction.do?menuId=100932" }, { name: "DB손해보험", url: "https://www.idbins.com/FWMAIV1534.do" }, { name: "KB손해보험", url: "https://www.kbinsure.co.kr/CG802030001.ecs" }, { name: "메리츠화재", url: "https://www.meritzfire.com/main.do#!/" }, { name: "한화손해보험", url: "https://www.hwgeneralins.com/notice/ir/main.do" }, { name: "롯데손해보험", url: "https://www.lotteins.co.kr/index2.jsp" }, { name: "흥국화재", url: "https://www.heungkukfire.co.kr/FRW/announce/insGoodsGongsiSale.do" }, { name: "MG손해보험", url: "https://www.mgmedirect.com/disclosure/product-list" }, { name: "AXA손해보험", url: "https://www.axa.co.kr/" }],
+            life: [{ name: "삼성생명", url: "https://www.samsunglife.com/" }, { name: "한화생명", url: "https://www.hanwhalife.com/" }, { name: "교보생명", url: "https://www.kyobo.com/" }, { name: "신한라이프", url: "https://www.shinhanlife.co.kr/" }, { name: "미래에셋생명", url: "https://life.miraeasset.com/" }],
+            mutual: [{ name: "우체국보험", url: "https://epostlife.go.kr/" }, { name: "새마을금고", url: "https://insure.kfcc.co.kr/" }, { name: "신협공제", url: "https://www.cu.co.kr/" }],
+            other: [{ name: "SGI서울보증", url: "https://www.sgic.co.kr/" }, { name: "HF한국주택금융", url: "https://www.hf.go.kr/" }]
+        };
+
+        const CONTACT_DATA = {
+            nonlife: [{ name: "삼성화재", tel: "1588-5114", fax: "0505-161-1350", addr: "서울 서초구 서초대로 74길 14" }, { name: "현대해상", tel: "1588-5656", fax: "0507-774-6060", addr: "서울 종로구 세종대로 163" }, { name: "DB손해보험", tel: "1588-0100", fax: "0505-181-4861", addr: "서울 강남구 테헤란로 432" }, { name: "KB손해보험", tel: "1544-0114", fax: "0505-136-6600", addr: "서울 강남구 테헤란로 117" }, { name: "메리츠화재", tel: "1566-7711", fax: "0505-021-3400", addr: "서울 강남구 강남대로 382" }],
+            life: [{ name: "삼성생명", tel: "1588-3114", fax: "02-2146-0610", addr: "서울 서초구 서초대로 74길 11" }, { name: "한화생명", tel: "1588-6363", fax: "02-789-8255", addr: "서울 영등포구 63로 50" }, { name: "교보생명", tel: "1588-1001", fax: "02-721-3400", addr: "서울 종로구 종로 1" }],
+            mutual: [{ name: "우체국보험", tel: "1588-1900", fax: "0505-005-1900", addr: "세종특별자치시 도움6로 19" }, { name: "새마을금고", tel: "1599-9000", fax: "02-2145-9300", addr: "서울 강남구 삼성로 437" }],
+            other: [{ name: "SGI서울보증", tel: "1670-7000", fax: "02-3671-7114", addr: "서울 종로구 김상옥로 29" }]
+        };
+
+        const GEN_DETAILS = { '1': { title: '1세대 (~2009.09)', desc: '자기부담금 0% (입원 시 100% 보장 / 외래 시 5,000원 공제)' }, '2_1': { title: '2세대 (2009.10~2012.12)', desc: '급여 본인부담 10% (보장 90%)' }, '2_2': { title: '2세대 (2013.01~2015.08)', desc: '급여 본인부담 20% (표준형 기준)' }, '2_3': { title: '2세대 (2015.09~17.03)', desc: '급여 90% · 비급여 80% 보장' }, '3': { title: '3세대 (2017.04~2021.06)', desc: '급여 90% · 비급여 80% · 3대비급여 70%' }, '4': { title: '4세대 (2021.07~2026.04)', desc: '급여 80% · 비급여 70% (비급여 차등 적용)' }, '5': { title: '5세대 (2026.05~)', desc: '급여 80% · 비급여 70% (개편 예정)' }, 'yubyeong': { title: '유병자 실손', desc: '급여/비급여 70% 보장 (약제비 제외)' } };
+
+        // --- State ---
+        let currentCategory = 'common'; let generation = '1'; let calcMode = 'outpatient'; let hospitalGrade = 'clinic';
+        let inputValues = { public: 0, nonPublic: 0, limit: 250000, days: 1, roomNormal: 0, roomPremium: 0 };
+
+        // --- UI Controls ---
+        function changeView(view) {
+            document.querySelectorAll('main > div').forEach(d => d.classList.add('hidden'));
+            document.querySelectorAll('header button').forEach(b => b.classList.replace('main-tab-active', 'text-slate-500'));
+            document.getElementById(`view-${view}`).classList.remove('hidden');
+            document.getElementById(`view-btn-${view}`).classList.replace('text-slate-500', 'main-tab-active');
+            if (view === 'guide') { switchTab('common'); } if (view === 'disclosure') { switchDiscTab('nonlife'); } if (view === 'contact') { switchContactTab('nonlife'); }
+        }
+
+        function switchTab(catId) {
+            currentCategory = catId;
+            document.querySelectorAll('.tab-item').forEach(b => b.classList.replace('tab-active', 'text-slate-400'));
+            document.getElementById(`btn-${catId}`).classList.replace('text-slate-400', 'tab-active');
+            const data = CATEGORY_DATA[catId];
+            let html = `<div class="bg-white p-12 lg:p-16 rounded-[3rem] shadow-xl shadow-slate-200/50 border border-slate-100">
+            <h3 class="text-3xl font-black mb-2 text-slate-800">${data.title}</h3>
+            <p class="text-slate-400 text-base mb-12 font-bold">${data.desc}</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-slate-700">`;
+            data.items.forEach(item => {
+                html += `<div class="flex items-start gap-6 p-8 rounded-[2rem] bg-slate-50/50 border border-slate-100 hover:bg-white hover:border-blue-200 hover:shadow-2xl transition-all group">
+                <div class="mt-1 bg-blue-100 p-2 rounded-xl group-hover:bg-blue-600 transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="group-hover:stroke-white transition-colors"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                <div><h4 class="font-black text-xl mb-2">${item.name}</h4><p class="text-sm text-slate-400 font-bold leading-relaxed">${item.detail}</p></div>
+            </div>`;
+            });
+            html += `</div></div>
+            <div class="bg-white p-10 rounded-[2.5rem] shadow-xl shadow-slate-200/50 border border-slate-100 flex flex-col md:flex-row items-center justify-between gap-8">
+                <div class="flex items-center gap-6">
+                    <div class="bg-slate-100 p-5 rounded-[1.5rem]"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a4 4 0 0 0-4-4H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a4 4 0 0 1 4-4h6z"></path></svg></div>
+                    <div><p class="text-[11px] text-slate-400 font-black uppercase tracking-[0.3em]">How to Issue</p><p class="font-black text-xl text-slate-800">서류 발급 방법이 궁금하신가요?</p></div>
+                </div>
+                <button onclick="openModal()" class="w-full md:w-fit bg-slate-900 text-white px-10 py-5 rounded-[1.5rem] font-black hover:scale-105 transition-all active:scale-95 shadow-2xl">가이드 보기</button>
+            </div>`;
+            document.getElementById('content-display').innerHTML = html;
+        }
+
+        function setGeneration(id) {
+            generation = id;
+            document.querySelectorAll('.gen-btn').forEach(b => b.classList.replace('active', 'border-slate-100'));
+            document.querySelectorAll('.gen-btn').forEach(b => b.classList.add('text-slate-400'));
+            const btn = document.getElementById(`gen-${id}`);
+            btn.classList.replace('border-slate-100', 'active'); btn.classList.remove('text-slate-400');
+            document.getElementById('gen-info-title').innerText = GEN_DETAILS[id].title;
+            document.getElementById('gen-info-desc').innerText = GEN_DETAILS[id].desc;
+            calculate();
+        }
+
+        function setCalcMode(mode) {
+            calcMode = mode;
+            document.querySelectorAll('button[id^="mode-"]').forEach(b => { b.classList.replace('bg-slate-900', 'text-slate-500'); b.classList.remove('text-white', 'shadow-2xl'); });
+            const btn = document.getElementById(`mode-${mode}`);
+            btn.classList.replace('text-slate-500', 'bg-slate-900'); btn.classList.add('text-white', 'shadow-2xl');
+            document.getElementById('inpatient-fields').classList.toggle('hidden', mode !== 'inpatient');
+            document.getElementById('outpatient-fields').classList.toggle('hidden', mode !== 'outpatient');
+            document.getElementById('res-room-row').classList.toggle('hidden', mode !== 'inpatient');
+            calculate();
+        }
+
+        function setGrade(grade) {
+            hospitalGrade = grade; document.querySelectorAll('.grade-btn').forEach(b => b.classList.replace('active', 'text-slate-400'));
+            document.getElementById(`grade-${grade}`).classList.replace('text-slate-400', 'active');
+            calculate();
+        }
+
+        function handleInput(el) {
+            const key = el.id.replace('input-', '').replace(/-(.)/g, (_, c) => c.toUpperCase());
+            const raw = el.value.replace(/[^0-9]/g, ""); inputValues[key] = Number(raw) || 0;
+            el.value = (Number(raw) || 0).toLocaleString(); calculate();
+        }
+
+        function calculate() {
+            const { public: pub, nonPublic: nPub, limit, days, roomNormal: rNorm, roomPremium: rPrem } = inputValues;
+            let totalCost = pub + nPub + (calcMode === 'inpatient' ? (rNorm + rPrem) : 0);
+            let payment = 0; let roomPay = 0;
+            const baseDed = hospitalGrade === 'clinic' ? 10000 : (hospitalGrade === 'general' ? 15000 : 20000);
+            if (calcMode === 'outpatient') {
+                if (generation === '1') payment = (pub + nPub) - 5000;
+                else if (generation === '2_1') payment = (pub + nPub) * 0.9;
+                else if (generation === '2_2') payment = (pub + nPub) * 0.8;
+                else if (generation === '2_3') payment = pub * 0.9 + nPub * 0.8;
+                else if (generation === '3') payment = (pub - Math.max(baseDed, pub * 0.1)) + (nPub - Math.max(baseDed, nPub * 0.2));
+                else payment = (pub - Math.max(baseDed, pub * 0.2)) + (nPub - Math.max(30000, nPub * 0.3));
+                if (payment > limit) payment = limit;
+            } else {
+                if (generation === '1') { payment = pub + nPub + rNorm; roomPay = rPrem; }
+                else if (generation.startsWith('2')) { payment = (pub + nPub + rNorm) * 0.85; roomPay = Math.min(rPrem * 0.5, 100000 * days); }
+                else if (generation === '3') { payment = pub * 0.9 + nPub * 0.8 + rNorm; roomPay = Math.min(rPrem * 0.5, 100000 * days); }
+                else { payment = pub * 0.8 + nPub * 0.7 + rNorm; roomPay = Math.min(rPrem * 0.5, 100000 * days); }
+            }
+            const finalP = Math.max(0, Math.round(payment + (calcMode === 'inpatient' ? roomPay : 0)));
+            const ded = totalCost - finalP;
+            document.getElementById('res-total-payment').innerText = finalP.toLocaleString() + '원';
+            document.getElementById('res-total-cost').innerText = totalCost.toLocaleString() + '원';
+            document.getElementById('res-deduction').innerText = '-' + ded.toLocaleString() + '원';
+            document.getElementById('res-room-payment').innerText = '+' + (calcMode === 'inpatient' ? roomPay : 0).toLocaleString() + '원';
+            document.getElementById('res-my-cost').innerText = ded.toLocaleString() + '원';
+        }
+
+        function switchDiscTab(id) {
+            document.querySelectorAll('.disc-tab-item').forEach(b => b.classList.replace('tab-active', 'text-slate-400'));
+            document.getElementById(`disc-btn-${id}`).classList.replace('text-slate-400', 'tab-active');
+            let html = ''; DISCLOSURE_DATA[id].forEach(item => {
+                html += `<a href="${item.url}" target="_blank" class="info-card bg-white p-10 rounded-[2.5rem] border border-slate-100 shadow-xl shadow-slate-200/50 flex flex-col items-center justify-center text-center transition-all group">
+                <div class="mb-6 bg-slate-50 p-6 rounded-[1.5rem] group-hover:bg-blue-600 transition-all group-hover:rotate-6"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="group-hover:stroke-white transition-all"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 22 3 22 10"></polyline><line x1="10" y1="14" x2="22" y2="2"></line></svg></div>
+                <span class="font-black text-slate-800 text-lg group-hover:text-blue-600 transition-colors">${item.name}</span>
+            </a>`;
+            });
+            document.getElementById('disclosure-display').innerHTML = html;
+        }
+
+        function switchContactTab(id) {
+            document.querySelectorAll('.contact-tab-item').forEach(b => b.classList.replace('tab-active', 'text-slate-400'));
+            document.getElementById(`contact-btn-${id}`).classList.replace('text-slate-400', 'tab-active');
+            let html = ''; CONTACT_DATA[id].forEach(item => {
+                html += `<div class="bg-white p-12 rounded-[3.5rem] border border-slate-100 shadow-xl shadow-slate-200/50 space-y-10 group hover:border-blue-200 transition-all">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h4 class="text-3xl font-black text-slate-800 mb-2">${item.name}</h4>
+                        <p class="text-[10px] font-black text-slate-300 uppercase tracking-[0.4em]">Integrated Service Center</p>
+                    </div>
+                </div>
+                <div class="space-y-8">
+                    <div class="flex items-center justify-between">
+                        <div><p class="text-[11px] text-slate-400 font-black mb-1 uppercase tracking-widest">Phone Number</p><p class="text-2xl font-black text-slate-800">${item.tel}</p></div>
+                        <button onclick="copy('${item.tel}')" class="bg-blue-600 text-white px-6 py-3 rounded-2xl font-black text-xs hover:shadow-lg transition-all active:scale-95 shadow-blue-200">복사</button>
+                    </div>
+                    <div class="flex items-center justify-between pb-8 border-b border-slate-100">
+                        <div><p class="text-[11px] text-slate-400 font-black mb-1 uppercase tracking-widest">Fax Number</p><p class="text-2xl font-black text-slate-700">${item.fax}</p></div>
+                        <button onclick="copy('${item.fax}')" class="bg-slate-100 text-slate-500 px-6 py-3 rounded-2xl font-black text-xs hover:bg-slate-200 transition-all">복사</button>
+                    </div>
+                    <div><p class="text-[11px] text-slate-400 font-black mb-2 uppercase tracking-widest">Location</p><p class="text-sm text-slate-500 font-bold leading-relaxed">${item.addr}</p></div>
+                </div>
+            </div>`;
+            });
+            document.getElementById('contact-display').innerHTML = html;
+        }
+
+        function copy(t) { const e = document.createElement('textarea'); e.value = t; document.body.appendChild(e); e.select(); document.execCommand('copy'); document.body.removeChild(e); const toast = document.getElementById('toast'); toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 2000); }
+        function openModal() {
+            const d = CATEGORY_DATA[currentCategory]; document.getElementById('modal-title').innerText = `${d.title} 발급 가이드`;
+            let h = ''; d.issuance.forEach(i => { h += `<div class="mb-12"><div class="flex items-center gap-4 mb-5"><div class="w-1.5 h-7 bg-blue-600 rounded-full"></div><h4 class="font-black text-xl text-blue-600">${i.title} 발급</h4></div><div class="bg-blue-50 p-8 rounded-[2rem] border border-blue-100 text-base font-bold text-blue-900 leading-relaxed shadow-inner">${i.method}</div></div>`; });
+            document.getElementById('modal-body').innerHTML = h; document.getElementById('modal').classList.replace('hidden', 'flex'); document.body.style.overflow = 'hidden';
+        }
+        function closeModal() { document.getElementById('modal').classList.replace('flex', 'hidden'); document.body.style.overflow = ''; }
+        window.onload = () => switchTab('common');
+    </script>
+</body>
+
+</html>
